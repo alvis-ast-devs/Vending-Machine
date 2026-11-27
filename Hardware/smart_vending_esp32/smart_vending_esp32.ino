@@ -18,6 +18,8 @@
 //   KEY_X / X     → input digit keypad (0-9)
 //   ACCEPT        → konfirmasi
 //   CANCEL        → batal
+//   PING          → handshake auto-detect port; dibalas PONG_SMART_VENDING
+//                   (dipakai frontend untuk mengenali port ESP32 antar COM)
 //   SONIC_STATUS  → debug: cetak jarak kedua sensor HC-SR04
 //
 // Event Serial ke Frontend:
@@ -214,6 +216,13 @@ void emitKeypadCancel() {
 // =============================================================================
 
 bool processTestInput(const String &command) {
+  // Handshake auto-detect port: frontend mencoba port COM satu per satu
+  // dan menganggap ini ESP32 vending hanya bila menjawab PONG_SMART_VENDING.
+  if (command == "PING" || command == "HANDSHAKE") {
+    Serial.println(F("PONG_SMART_VENDING"));
+    return true;
+  }
+
   if (command == "DETECT" || command == "TEST_DETECT") {
     emitUserDetected();
     return true;
@@ -349,7 +358,7 @@ void setup() {
   Serial.println(F("IR_DROP: IR receiver array (≈10 unit, paralel) → 1 pin; motor stop saat beam terblokir"));
   Serial.println(F("SONIC: 2×HC-SR04 ultrasonic; EVENT_USER_DETECTED saat jarak ≤ 150 cm, EVENT_USER_LEFT saat > 150 cm"));
   Serial.println(F("KEYPAD: 4x4 matrix ready (physical + serial input)"));
-  Serial.println(F("TEST_COMMANDS: DETECT, 0-9, ACCEPT, CANCEL, DECLINED, IR_STATUS, SONIC_STATUS, ALL_OFF"));
+  Serial.println(F("TEST_COMMANDS: DETECT, 0-9, ACCEPT, CANCEL, DECLINED, PING, IR_STATUS, SONIC_STATUS, ALL_OFF"));
 }
 
 void loop() {
